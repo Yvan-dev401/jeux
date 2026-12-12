@@ -196,9 +196,9 @@
               <span class="bloc__compteur" id="compteur-cartes">aucune carte ajoutée</span>
             </div>
             <p class="note espace-bas">
-              Le paquet de base contient déjà 201 cartes. Ici, tu ajoutes vos personnages
-              et vos actions maison : ils s'ajoutent au paquet pour cette soirée
-              seulement, et disparaissent avec elle.
+              Le jeu propose déjà 201 cartes. Ici, tu crées vos personnages et vos
+              actions maison. Selon le réglage « Cartes en jeu », elles se mélangent au
+              paquet du jeu ou le remplacent. Elles disparaissent avec la soirée.
             </p>
             <div class="onglets" role="tablist" aria-label="Catégorie de cartes">
               <button class="onglet" type="button" role="tab" id="onglet-personnages" aria-selected="true" data-categorie="personnages">Personnages</button>
@@ -222,9 +222,11 @@
             <fieldset class="choix-duree" id="choix-duree">
               <legend>Durée du chrono</legend>
             </fieldset>
-            <p class="note espace-haut">
-              Le paquet de base contient <strong id="detail-paquet">201 cartes</strong>,
-              soit <strong id="detail-combinaisons">10 100</strong> combinaisons possibles.
+            <fieldset class="choix-duree espace-haut" id="choix-source" aria-describedby="detail-en-jeu">
+              <legend>Cartes en jeu</legend>
+            </fieldset>
+            <p class="note espace-haut" id="detail-en-jeu">
+              201 cartes en jeu : 101 personnages et 100 actions.
             </p>
           </div>
 
@@ -237,6 +239,7 @@
               <select id="choix-joueur" aria-describedby="aide-joueur"></select>
               <span class="champ__aide" id="aide-joueur">Il tient le téléphone face aux autres : eux voient sa combinaison, lui non. À lui de la deviner en posant des questions fermées.</span>
             </label>
+            <p class="note espace-bas" id="note-paquet" role="status" hidden></p>
             <button class="bouton bouton--large" type="button" id="btn-lancer" disabled>Lancer la manche</button>
           </div>
 
@@ -327,7 +330,10 @@
         <p>
           Ajoute les joueurs — de 2 à 12 — sur le téléphone qui servira de plateau.
           Choisis la durée du chrono, et complète le paquet avec vos cartes maison si
-          vous en avez envie.
+          vous en avez envie. Le réglage <strong>Cartes en jeu</strong> décide ensuite
+          avec quoi vous jouez : les cartes du jeu, les vôtres, ou les deux mélangées.
+          Pour jouer avec les vôtres seulement, il faut au moins un personnage et une
+          action.
         </p>
       </section>
 

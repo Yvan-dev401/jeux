@@ -17,7 +17,10 @@ import {
   reinitialiserScores,
   tirerCombinaisons,
   classement,
-  prochainJoueur
+  prochainJoueur,
+  SOURCES,
+  cartesDisponibles,
+  blocagePaquet
 } from './soiree.js';
 import { versFragment, depuisFragment, lienPartageable, LONGUEUR_CONFORTABLE } from './lien.js';
 
@@ -88,15 +91,38 @@ function majSoiree() {
 function initialiser() {
   brancherEvenements();
   construireChoixDuree();
+  construireChoixSource();
 
   $('compte-cartes').textContent = `${PAQUET_DE_BASE.total} cartes de base`;
-  $('detail-paquet').textContent =
-    `${PAQUET_DE_BASE.total} cartes (${PAQUET_DE_BASE.compte.personnages} personnages, ` +
-    `${PAQUET_DE_BASE.compte.actions} actions)`;
-  $('detail-combinaisons').textContent = PAQUET_DE_BASE.combinaisons.toLocaleString('fr-FR');
 
   const fragment = window.location.hash.slice(1);
   if (fragment) reprendre(fragment, { silencieux: true });
+}
+
+function construireChoixSource() {
+  const conteneur = $('choix-source');
+  conteneur.querySelectorAll('label').forEach((n) => n.remove());
+  for (const { id, libelle } of SOURCES) {
+    const label = document.createElement('label');
+    label.className = 'puce-radio';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'source';
+    input.value = id;
+    input.checked = id === 'tout';
+    input.addEventListener('change', () => {
+      try {
+        majReglages(etat.soiree, { source: id });
+        majSoiree();
+      } catch (erreur) {
+        signalerErreur(erreur);
+      }
+    });
+    const span = document.createElement('span');
+    span.textContent = libelle;
+    label.append(input, span);
+    conteneur.append(label);
+  }
 }
 
 function construireChoixDuree() {
@@ -204,6 +230,28 @@ function rendreSalon() {
 
   const radio = document.querySelector(`#choix-duree input[value="${soiree.reglages.duree}"]`);
   if (radio) radio.checked = true;
+  const source = document.querySelector(`#choix-source input[value="${soiree.reglages.source}"]`);
+  if (source) source.checked = true;
+
+  rendrePaquet(soiree);
+}
+
+/** Ce qui est réellement en jeu, et pourquoi on ne peut pas lancer s'il manque une catégorie. */
+function rendrePaquet(soiree) {
+  const nbPerso = cartesDisponibles(soiree, 'personnages').length;
+  const nbActions = cartesDisponibles(soiree, 'actions').length;
+  const total = nbPerso + nbActions;
+  $('detail-en-jeu').textContent =
+    `${total} ${pluriel(total, 'carte')} en jeu : ${nbPerso} ${pluriel(nbPerso, 'personnage')} ` +
+    `et ${nbActions} ${pluriel(nbActions, 'action')}` +
+    (nbPerso && nbActions
+      ? `, soit ${(nbPerso * nbActions).toLocaleString('fr-FR')} ${pluriel(nbPerso * nbActions, 'combinaison possible', 'combinaisons possibles')}.`
+      : '.');
+
+  const blocage = blocagePaquet(soiree);
+  $('note-paquet').textContent = blocage ?? '';
+  $('note-paquet').hidden = !blocage;
+  if (blocage) $('btn-lancer').disabled = true;
 }
 
 function rendreJoueurs(soiree) {

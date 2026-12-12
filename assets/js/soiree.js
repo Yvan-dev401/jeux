@@ -22,9 +22,23 @@ export const REGLES = {
 
 const parCategorie = new Map(CATEGORIES.map((c) => [c.id, c]));
 
+/**
+ * D'où viennent les cartes tirées : le paquet du jeu, les cartes créées par
+ * les joueurs pendant la soirée, ou les deux mélangées (par défaut).
+ */
+export const SOURCES = [
+  { id: 'tout', libelle: 'Les deux' },
+  { id: 'jeu', libelle: 'Celles du jeu' },
+  { id: 'perso', libelle: 'Les nôtres' }
+];
+const SOURCES_VALIDES = new Set(SOURCES.map((x) => x.id));
+// Avec l'article : « un personnage », mais « une action ».
+const LIBELLE_CATEGORIE = { personnages: 'un personnage', actions: 'une action' };
+
 export function creerSoiree(options = {}) {
   const soiree = noyau.creerSoiree(options);
   soiree.reglages.categories = ['personnages', 'actions'];
+  soiree.reglages.source = 'tout';
   soiree.cartesPerso = { personnages: [], actions: [] };
   // Suivi des combinaisons déjà sorties : utile pendant la soirée, jamais
   // transporté dans le lien.
@@ -32,8 +46,14 @@ export function creerSoiree(options = {}) {
   return soiree;
 }
 
-export function majReglages(soiree, { duree, categories }) {
+export function majReglages(soiree, { duree, categories, source }) {
   if (duree !== undefined) noyau.majDuree(soiree, duree);
+  if (source !== undefined) {
+    if (!SOURCES_VALIDES.has(source)) throw new ErreurSoiree('Choix de cartes inconnu.');
+    soiree.reglages.source = source;
+    // Le paquet change : l'historique des combinaisons sorties n'a plus de sens.
+    soiree.combinaisonsVues.clear();
+  }
   if (categories !== undefined) {
     if (!Array.isArray(categories) || categories.length === 0) {
       throw new ErreurSoiree('Choisis au moins une catégorie.');
@@ -86,10 +106,28 @@ export function reinitialiserScores(soiree) {
   return soiree;
 }
 
-function cartesDisponibles(soiree, categorieId) {
-  const base = parCategorie.get(categorieId)?.cartes ?? [];
-  const perso = soiree.cartesPerso[categorieId]?.map((c) => c.texte) ?? [];
+export function cartesDisponibles(soiree, categorieId) {
+  const source = soiree.reglages.source ?? 'tout';
+  const base = source === 'perso' ? [] : parCategorie.get(categorieId)?.cartes ?? [];
+  const perso = source === 'jeu' ? [] : soiree.cartesPerso[categorieId]?.map((c) => c.texte) ?? [];
   return base.concat(perso);
+}
+
+/**
+ * Les catégories qui n'ont aucune carte avec le choix actuel. Ne peut arriver
+ * qu'en jouant avec ses seules cartes : une combinaison a besoin d'un
+ * personnage ET d'une action.
+ */
+export function categoriesVides(soiree) {
+  return soiree.reglages.categories.filter((id) => cartesDisponibles(soiree, id).length === 0);
+}
+
+/** Message prêt à afficher, ou null si le paquet permet de jouer. */
+export function blocagePaquet(soiree) {
+  const vides = categoriesVides(soiree);
+  if (!vides.length) return null;
+  const manque = vides.map((id) => LIBELLE_CATEGORIE[id] ?? id).join(' et ');
+  return `Pour jouer avec vos seules cartes, ajoutez au moins ${manque} dans « Cartes de la soirée ».`;
 }
 
 /**
@@ -101,7 +139,7 @@ export function tirerCombinaisons(soiree, nombre) {
   const listes = soiree.reglages.categories.map((id) => ({ id, cartes: cartesDisponibles(soiree, id) }));
 
   if (listes.length === 0 || listes.some((l) => l.cartes.length === 0)) {
-    throw new ErreurSoiree('Une catégorie sélectionnée est vide.');
+    throw new ErreurSoiree(blocagePaquet(soiree) ?? 'Une catégorie sélectionnée est vide.');
   }
 
   const possibles = listes.reduce((t, l) => t * l.cartes.length, 1);
@@ -141,6 +179,7 @@ export function tirerCombinaisons(soiree, nombre) {
 export const instantane = (soiree) => ({
   ...noyau.instantaneNoyau(soiree),
   g: soiree.reglages.categories,
+  o: soiree.reglages.source,
   p: soiree.cartesPerso.personnages.map((c) => c.texte),
   a: soiree.cartesPerso.actions.map((c) => c.texte)
 });
@@ -152,6 +191,8 @@ export function depuisInstantane(donnees) {
   if (Array.isArray(donnees.g) && donnees.g.length && donnees.g.every((c) => parCategorie.has(c))) {
     soiree.reglages.categories = [...new Set(donnees.g)];
   }
+  // Absent des liens créés avant cette option : on garde « les deux ».
+  if (SOURCES_VALIDES.has(donnees.o)) soiree.reglages.source = donnees.o;
   for (const [categorie, cle] of [['personnages', 'p'], ['actions', 'a']]) {
     for (const texte of Array.isArray(donnees[cle]) ? donnees[cle].slice(0, REGLES.maxCartesPerso) : []) {
       try {

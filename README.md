@@ -146,7 +146,11 @@ slip », ni de son application mobile.
 
 Chaque fichier n'est qu'une liste de chaînes : ajouter, retirer ou réécrire se
 fait directement dedans. Dans « Ta mère en slip », les joueurs peuvent en outre
-ajouter leurs propres cartes en cours de soirée, sans toucher au code.
+créer leurs propres cartes en cours de soirée, sans toucher au code, et choisir
+dans les réglages avec quoi jouer (**Cartes en jeu**) : les cartes du jeu, les
+leurs, ou les deux mélangées. Jouer avec les leurs seules demande au moins un
+personnage et une action ; tant qu'il en manque un, la manche ne se lance pas
+et le salon dit lequel.
 
 ## Développer en local
 

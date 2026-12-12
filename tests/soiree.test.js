@@ -202,3 +202,82 @@ test('un instantané ne transporte jamais l’historique des tirages', () => {
   assert.equal(JSON.stringify(instantane(soiree)).includes('combinaisonsVues'), false);
   assert.equal(depuisFragment(versFragment(soiree)).combinaisonsVues.size, 0);
 });
+
+/* --- Choix des cartes : celles du jeu, les nôtres, ou les deux --- */
+
+import { cartesDisponibles, categoriesVides, blocagePaquet } from '../assets/js/soiree.js';
+
+const avecCartesMaison = () => {
+  const soiree = creerSoiree();
+  ajouterCarte(soiree, 'personnages', 'Andry Rajoelina');
+  ajouterCarte(soiree, 'actions', 'je danse le salegy');
+  return soiree;
+};
+
+test('par défaut, les cartes du jeu et les nôtres sont mélangées', () => {
+  const soiree = avecCartesMaison();
+  assert.equal(soiree.reglages.source, 'tout');
+  const perso = cartesDisponibles(soiree, 'personnages');
+  assert.equal(perso.length, PAQUET_DE_BASE.compte.personnages + 1);
+  assert.ok(perso.includes('Andry Rajoelina'));
+});
+
+test('« celles du jeu » écarte les cartes créées pendant la soirée', () => {
+  const soiree = avecCartesMaison();
+  majReglages(soiree, { source: 'jeu' });
+  const perso = cartesDisponibles(soiree, 'personnages');
+  assert.equal(perso.length, PAQUET_DE_BASE.compte.personnages);
+  assert.equal(perso.includes('Andry Rajoelina'), false);
+  for (let i = 0; i < 30; i += 1) {
+    const [c] = tirerCombinaisons(soiree, 1);
+    assert.equal(c.parties.some((p) => p.texte === 'Andry Rajoelina' || p.texte === 'je danse le salegy'), false);
+  }
+});
+
+test('« les nôtres » ne tire que des cartes créées pendant la soirée', () => {
+  const soiree = avecCartesMaison();
+  majReglages(soiree, { source: 'perso' });
+  assert.deepEqual(cartesDisponibles(soiree, 'personnages'), ['Andry Rajoelina']);
+  for (let i = 0; i < 10; i += 1) {
+    const [c] = tirerCombinaisons(soiree, 1);
+    assert.deepEqual(c.parties.map((p) => p.texte), ['Andry Rajoelina', 'je danse le salegy']);
+  }
+});
+
+test('« les nôtres » sans action créée bloque la manche avec un message clair', () => {
+  const soiree = creerSoiree();
+  ajouterCarte(soiree, 'personnages', 'Andry Rajoelina');
+  majReglages(soiree, { source: 'perso' });
+  assert.deepEqual(categoriesVides(soiree), ['actions']);
+  assert.match(blocagePaquet(soiree), /au moins une action/);
+  assert.throws(() => tirerCombinaisons(soiree, 1), /au moins une action/);
+
+  ajouterCarte(soiree, 'actions', 'je danse le salegy');
+  assert.equal(blocagePaquet(soiree), null, 'une action suffit à débloquer');
+});
+
+test('« les nôtres » sans aucune carte réclame les deux', () => {
+  const soiree = creerSoiree();
+  majReglages(soiree, { source: 'perso' });
+  assert.match(blocagePaquet(soiree), /un personnage et une action/);
+});
+
+test('un choix de cartes inconnu est refusé', () => {
+  const soiree = creerSoiree();
+  assert.throws(() => majReglages(soiree, { source: 'autre' }), /Choix de cartes inconnu/);
+  assert.equal(soiree.reglages.source, 'tout');
+});
+
+test('le choix des cartes voyage dans le lien', () => {
+  const soiree = avecCartesMaison();
+  majReglages(soiree, { source: 'perso' });
+  const reprise = depuisFragment(versFragment(soiree));
+  assert.equal(reprise.reglages.source, 'perso');
+});
+
+test('un lien créé avant cette option reprend « les deux »', () => {
+  const soiree = avecCartesMaison();
+  const ancien = instantane(soiree);
+  delete ancien.o;
+  assert.equal(depuisInstantane(ancien).reglages.source, 'tout');
+});
