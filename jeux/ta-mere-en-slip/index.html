@@ -30,6 +30,10 @@
       <nav class="entete__nav" aria-label="Navigation principale">
         <a class="entete__lien" href="../../#catalogue">Catalogue</a>
         <a class="entete__lien" href="../../#confidentialite">Vos données</a>
+        <button class="entete__plein-ecran" type="button" data-plein-ecran aria-pressed="false" aria-label="Passer en plein écran" hidden>
+          <svg class="icone-agrandir" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg class="icone-reduire" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
       </nav>
     </div>
   </header>
@@ -106,16 +110,6 @@
         puis ouvre <code>http://localhost:8000/</code>.
       </p>
 
-      <aside class="astuce-plein-ecran" data-astuce-plein-ecran hidden>
-        <p class="astuce-plein-ecran__titre">Gagner la place du navigateur</p>
-        <p>
-          Sur iPhone, Safari ne sait pas passer une page en plein écran. Mais tu peux
-          mieux : <strong>Partager → Sur l'écran d'accueil</strong>. Le jeu s'ouvrira
-          comme une application, sans barre d'adresse ni onglets — et une fois pour
-          toutes, sans rien à réactiver à chaque partie.
-        </p>
-      </aside>
-
       <div class="depart">
         <div class="panneau">
           <h2>Nouvelle soirée</h2>
@@ -175,19 +169,9 @@
           <button class="bouton bouton--fantome bouton--petit" type="button" data-ouvre-regles>
             Règles
           </button>
-          <button class="bouton bouton--fantome bouton--petit" type="button" data-plein-ecran hidden>Plein écran</button>
         </div>
       </div>
 
-      <aside class="astuce-plein-ecran" data-astuce-plein-ecran hidden>
-        <p class="astuce-plein-ecran__titre">Gagner la place du navigateur</p>
-        <p>
-          Sur iPhone, Safari ne sait pas passer une page en plein écran. Mais tu peux
-          mieux : <strong>Partager → Sur l'écran d'accueil</strong>. Le jeu s'ouvrira
-          comme une application, sans barre d'adresse ni onglets — et une fois pour
-          toutes, sans rien à réactiver à chaque partie.
-        </p>
-      </aside>
       <p class="message message--erreur" id="erreur-salon" role="alert" hidden></p>
       <p class="message message--ok" id="info-salon" role="status" hidden></p>
 

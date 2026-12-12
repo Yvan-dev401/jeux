@@ -106,25 +106,29 @@ soirée cumule ces points.
 
 ## Gagner l'écran du navigateur
 
-Pendant une manche, la barre d'adresse mange de la place. Chaque page de jeu
-porte donc un bouton **Plein écran** dans l'en-tête du salon.
+Toutes les pages, catalogue compris, portent un bouton plein écran au bout de
+la barre jaune — un carré d'équerre, toujours visible, même sur téléphone où
+les liens de navigation s'effacent.
+
+Là où l'API existe (ordinateur, Android), il bascule l'affichage, et
+l'affichage tient pendant toute une partie : salon, manches, récapitulatifs se
+succèdent sur la même page. Changer de page, en revanche, le fait perdre — le
+navigateur l'impose, et une touche le rétablit.
+
+Safari sur iPhone ne propose pas cette API pour une page. Le bouton ne
+disparaît pas pour autant : il ouvre la marche à suivre pour ajouter le site à
+l'écran d'accueil (Partager → Sur l'écran d'accueil). Le site s'ouvre alors
+comme une application, sans barre d'adresse ni onglets, grâce à
+`manifest.webmanifest` (`display: standalone`) et aux métas Apple. Dans ce
+mode, le bouton s'efface : il n'y a plus rien à gagner.
 
 La disponibilité se juge à l'existence de la méthode, non à ce que le
-navigateur déclare : `fullscreenEnabled` ment dans les deux sens selon les
-moteurs. Si l'appel échoue malgré tout, le bouton s'efface au profit du
-conseil plutôt que de rester inerte.
-
-Safari sur iPhone ne propose pas cette API — il la réserve aux vidéos. Le
-conseil y prend toute la place, sur l'écran d'accueil du jeu comme dans le
-salon : **Partager → Sur l'écran d'accueil**. Le site s'ouvre alors comme une application, sans aucune barre,
-grâce à `manifest.webmanifest` (`display: standalone`) et aux métas Apple des
-pages. C'est même mieux qu'un plein écran : il n'y a rien à activer à chaque
-partie.
-
-Dans ce mode, la barre d'état du téléphone se superpose à la page :
-l'en-tête lui réserve sa hauteur avec `env(safe-area-inset-top)`. Et comme
-Échap sert au navigateur à quitter le plein écran, la touche n'interrompt
-plus la manche quand il est actif.
+navigateur déclare (`fullscreenEnabled` ment dans les deux sens selon les
+moteurs) ; si l'appel échoue malgré tout, c'est la marche à suivre qui
+s'ouvre. En mode application, la barre d'état du téléphone se superpose à la
+page : l'en-tête lui réserve sa hauteur avec `env(safe-area-inset-top)`. Et
+comme Échap sert au navigateur à quitter le plein écran, la touche
+n'interrompt pas la manche tant qu'il est actif.
 
 ## Les paquets de contenu
 
@@ -220,7 +224,7 @@ assets/
   js/noyau.js                   socle d'une soirée : joueurs, scores, lien
   js/salle.js                   interface commune : salon, classement, transfert
   js/apparitions.js             entrées en scène au défilement
-  js/plein-ecran.js             bascule plein écran et conseil iOS
+  js/plein-ecran.js             bouton plein écran de la barre, marche à suivre iOS
   js/champ-lignes.js            champ de lignes ondulant du héros
   js/cartes.js · questions.js · paires-de-mots.js · mimes.js · mots-de-passe.js
                                 les paquets

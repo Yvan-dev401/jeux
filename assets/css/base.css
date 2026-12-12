@@ -466,6 +466,92 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   border-color: var(--texte);
 }
 
+/* Bouton plein écran : un carré d'équerre, comme la pastille de la marque.
+   Il reste visible même quand les liens de navigation s'effacent sur mobile. */
+.entete__plein-ecran {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 6px;
+  padding: 0;
+  border: 2px solid var(--sur-accent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sur-accent);
+  cursor: pointer;
+  transition: background var(--duree-courte) var(--courbe), color var(--duree-courte) var(--courbe);
+}
+.entete__plein-ecran:hover,
+.entete__plein-ecran[aria-pressed="true"] {
+  background: var(--sur-accent);
+  color: var(--accent);
+}
+.entete__plein-ecran svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+}
+.entete__plein-ecran .icone-reduire { display: none; }
+.est-plein-ecran .entete__plein-ecran .icone-agrandir { display: none; }
+.est-plein-ecran .entete__plein-ecran .icone-reduire { display: block; }
+
+/* Marche à suivre sur iPhone, ouverte par le même bouton. */
+.dialogue-ecran-accueil {
+  width: min(460px, calc(100vw - 32px));
+  max-height: 88dvh;
+  margin: auto;
+  padding: 26px 24px 24px;
+  border: var(--filet);
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
+  background: var(--fond-2);
+  color: var(--texte);
+  overflow-y: auto;
+}
+.dialogue-ecran-accueil::backdrop {
+  background: color-mix(in srgb, var(--fond) 82%, transparent);
+}
+.dialogue-ecran-accueil__etiquette {
+  margin: 0 0 10px;
+  font-family: var(--police-mono);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--suivi-mono);
+  color: var(--accent);
+}
+.dialogue-ecran-accueil h2 { margin-bottom: 14px; font-size: 1.4rem; }
+.dialogue-ecran-accueil p,
+.dialogue-ecran-accueil li { font-size: var(--txt-m); color: var(--texte-doux); }
+.dialogue-ecran-accueil strong { color: var(--texte); }
+.dialogue-ecran-accueil ol {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape-ios;
+  border-top: var(--filet);
+}
+.dialogue-ecran-accueil li {
+  position: relative;
+  padding: 11px 0 11px 30px;
+  border-bottom: var(--filet);
+}
+.dialogue-ecran-accueil li::before {
+  counter-increment: etape-ios;
+  content: counter(etape-ios);
+  position: absolute;
+  left: 0;
+  font-family: var(--police-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+.dialogue-ecran-accueil .bouton { margin-top: 18px; }
+
 /* Bande spectrale : le marqueur visuel du site */
 .spectre {
   height: 26px;
