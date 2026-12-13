@@ -45,7 +45,7 @@
 
   <main id="contenu">
     <section class="heros">
-      <div class="champ-lignes" id="champ-heros" aria-hidden="true"></div>
+      <div class="liquide" id="liquide-heros" aria-hidden="true"></div>
       <div class="conteneur heros__grille">
         <div class="heros__panneau">
           <p class="heros__rang">
@@ -253,8 +253,19 @@
 
   <script src="assets/js/apparitions.js" type="module"></script>
   <script type="module">
-    import { creerChampLignes } from './assets/js/champ-lignes.js';
-    creerChampLignes(document.getElementById('champ-heros'));
+    import { creerLiquide } from './assets/js/liquide.js';
+    const zone = document.getElementById('liquide-heros');
+    if (creerLiquide(zone, {
+      colors: ['#5227FF', '#FF9FFC', '#B497CF'],
+      mouseForce: 20,
+      cursorSize: 100,
+      resolution: 0.5,
+      autoDemo: true,
+      autoSpeed: 0.5,
+      autoIntensity: 2.2
+    })) {
+      zone.closest('.heros').classList.add('liquide-actif');
+    }
   </script>
   <script type="module">
     import { installerPleinEcran } from './assets/js/plein-ecran.js';

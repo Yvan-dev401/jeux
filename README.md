@@ -193,21 +193,22 @@ Les principes qui vont avec :
   section en monospace ;
 - **le mouvement fait partie de l'identité** — les blocs entrent en ressort au
   défilement (`--ressort`, une courbe `linear()` échantillonnée sur un ressort),
-  légèrement décalés les uns des autres, et le héros porte un champ de lignes
-  parcouru par une onde lente.
+  légèrement décalés les uns des autres, et le héros porte un fond liquide
+  qui ondule tout seul et réagit au doigt ou à la souris.
 
-Ce champ (`assets/js/champ-lignes.js`) emprunte sa structure — une grille de
-traits pivotés par une variable CSS `--rotate` — au composant **MagnetLines**
-de [React Bits](https://reactbits.dev) (licence MIT), réécrit en JavaScript
-natif, le projet n'ayant ni React ni étape de construction. L'orientation, en
-revanche, ne suit pas le pointeur : elle vient de deux ondes aux fréquences
-volontairement non harmoniques, qui se croisent sans que le motif se répète de
-façon perceptible. L'animation existe donc aussi sur mobile, où il n'y a pas de
-pointeur, et ne dépend pas de la position des traits à l'écran — ni mesure de
-mise en page, ni recalcul au défilement.
+Ce fond (`assets/js/liquide.js`) est le composant **LiquidEther** de
+[React Bits](https://reactbits.dev) (licence MIT) : une simulation de fluide en
+WebGL 2. Les shaders et la simulation sont repris tels quels ; seule
+l'enveloppe React a été remplacée par une fonction `creerLiquide(element,
+options)`, le projet n'ayant ni React ni étape de construction. Les options
+gardent les noms d'origine (`colors`, `mouseForce`, `cursorSize`, `autoDemo`,
+`autoSpeed`, `autoIntensity`, `persistence`, `resolution`…) et se règlent dans
+le script en bas d'`index.html`.
 
-Elle s'arrête dès que le héros sort de l'écran, et `prefers-reduced-motion` la
-fige. Sans JavaScript, le héros conserve ses obliques d'origine.
+La simulation se met en pause quand le héros sort de l'écran ou que l'onglet
+est masqué ; avec `prefers-reduced-motion`, ni intro ni mouvement automatique,
+seul le pointeur agite le liquide. Sans WebGL 2 (ou sans JavaScript), le héros
+garde son spectre et ses obliques d'origine.
 
 Aucune police n'est téléchargée : les deux piles s'appuient sur les polices
 système, ce qui préserve la promesse « aucune requête réseau ». Pour coller
@@ -229,7 +230,7 @@ assets/
   js/salle.js                   interface commune : salon, classement, transfert
   js/apparitions.js             entrées en scène au défilement
   js/plein-ecran.js             bouton plein écran de la barre, marche à suivre iOS
-  js/champ-lignes.js            champ de lignes ondulant du héros
+  js/liquide.js                 fond liquide du héros (LiquidEther, WebGL 2)
   js/cartes.js · questions.js · paires-de-mots.js · mimes.js · mots-de-passe.js
                                 les paquets
   js/soiree.js · lien.js        « Ta mère en slip » : mécanique et lien

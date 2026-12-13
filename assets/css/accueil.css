@@ -13,30 +13,26 @@
   background-size: 100% 11px, 100% 100%;
   overflow: hidden;
 }
-/* Le champ animé a pris la main : les obliques figées s'effacent. */
-.heros.champ-actif {
-  background-image: var(--spectre);
+/* Le fluide a pris la main : fond noir, les couleurs viennent du liquide. */
+.heros.liquide-actif {
+  background: var(--fond);
 }
 
-.champ-lignes {
+.liquide {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--colonnes, 12), 1fr);
-  grid-template-rows: repeat(var(--rangees, 8), 1fr);
-  justify-items: center;
-  align-items: center;
   pointer-events: none;
 }
-.champ-lignes span {
+.heros.liquide-actif .heros__panneau {
+  background: var(--fond-liquide);
+  border: var(--filet);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.liquide__canvas {
   display: block;
-  width: 2px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.66);
-  transform: rotate(var(--rotate, 22deg));
-  transform-origin: center;
-  /* Pas de transition : l'onde est déjà continue, une interpolation par-dessus
-     ne ferait qu'ajouter du retard et du travail au compositeur. */
+  width: 100%;
+  height: 100%;
 }
 
 .heros__grille {

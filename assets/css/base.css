@@ -24,6 +24,8 @@
   --surface-forte: #1c2320;
   --champ: #0a0f0b;
   --champ-actif: #070b08;
+  /* Seule exception : le panneau du héros laisse transparaître le liquide. */
+  --fond-liquide: rgba(7, 11, 8, 0.7);
 
   /* Filets */
   --bordure: #2c322d;
